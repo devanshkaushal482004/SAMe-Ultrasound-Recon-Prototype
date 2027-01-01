@@ -20,7 +20,9 @@ deploy/same_oracle_bundle.tar.gz
 *.pth
 same_extension_results/cache_*/
 same_extension_results/option_b_us/colab_data/
+same_extension_results/option_b_us/colab_data_v2/
 same_extension_results/option_b_us/onnx_models/
+same_extension_results/option_b_us/onnx_models_v2/
 same_extension_results/option_b_us/models/
 2604.25646v2*.pdf
 Crafting Precision Prompts with Generative AI.pdf

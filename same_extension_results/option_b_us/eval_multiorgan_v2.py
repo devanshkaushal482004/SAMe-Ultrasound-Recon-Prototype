@@ -178,19 +178,40 @@ def main() -> None:
                 pr_s = df_o[(df_o.method == "same_template") & (df_o.subject.isin(sm.subject))].sort_values("subject")["assd_mm"].to_numpy()
                 md_s = sm.sort_values("subject")["assd_mm"].to_numpy()
                 pv = float(stats.wilcoxon(md_s, pr_s).pvalue) if m != "same_template" and len(md_s) >= 5 and np.any(md_s != pr_s) else np.nan
+                efp_n, efp_d = int(sm["n_fp_neg"].sum()), int(sm["n_empty_gt"].sum())
+                efp_pct = 100.0 * efp_n / max(efp_d, 1) if efp_d > 0 else 0.0
+                ms_df = sm_a[sm_a.n_vis_gt == 0]
+                abstain_pct = 100.0 * float((ms_df["n_pts"] == 0).mean()) if len(ms_df) > 0 else 100.0
+                halluc_score = 0.5 * efp_pct + 0.5 * (100.0 - abstain_pct) if m != "same_template" else 0.0
                 sum_rows.append({
                     "organ": org, "method": m, "subset": ss_name, "n": len(sm),
                     "n_pts_mean": round(float(sm["n_pts"].mean()), 1),
                     "dice_2d_mean": round(float(sm["dice_2d"].dropna().mean()), 3) if sm["dice_2d"].notna().any() else np.nan,
+                    "assd_mean_mm": round(float(sm["assd_mm"].mean()), 2),
                     "assd_med_mm": round(float(sm["assd_mm"].median()), 2),
                     "sym_hid_med_mm": round(float(sm["hidden_assd_mm"].median()), 2),
                     "hd95_mean_mm": round(float(sm["hd95_mm"].mean()), 2),
                     "vox_dice_med": round(float(sm["dice"].median()), 3),
-                    "empty_fp": f"{int(sm['n_fp_neg'].sum())}/{int(sm['n_empty_gt'].sum())}",
+                    "vox_iou_med": round(float(sm["iou_3d"].median()), 3),
+                    "empty_fp": f"{efp_n}/{efp_d}",
+                    "empty_fp_pct": round(efp_pct, 2),
+                    "missed_abstain_pct": round(abstain_pct, 1),
+                    "hallucination_score": round(halluc_score, 2),
                     "p_vs_prior": pv,
                 })
-    pd.DataFrame(sum_rows).to_csv(TAB_OUT / "mo_unet_v2_summary.csv", index=False)
+        s_all = [r for r in sum_rows if r["organ"] == org and r["method"] == "mo_unet_v2" and r["subset"] == "ALL"][0]
+        s_pr = [r for r in sum_rows if r["organ"] == org and r["method"] == "same_template" and r["subset"] == "ALL"][0]
+        print(f"  DONE {org:12s} | Prior={s_pr['assd_med_mm']:5.2f} -> MO-v2={s_all['assd_med_mm']:5.2f} | VoxDice={s_all['vox_dice_med']:.3f} | "
+              f"EmptyFP={s_all['empty_fp']} ({s_all['empty_fp_pct']:.1f}%) | HallucScore={s_all['hallucination_score']:.1f}/100 | p={s_all['p_vs_prior']:.2e}", flush=True)
+
+    df_sum = pd.DataFrame(sum_rows)
+    df_sum.to_csv(TAB_OUT / "mo_unet_v2_summary.csv", index=False)
     print(f"\nALL MO-v2 ONNX EVAL DONE in {(time.time()-t0)/60:.2f} min!", flush=True)
+    # Print concise overall hallucination table
+    ov = df_sum[(df_sum.method == "mo_unet_v2") & (df_sum.subset == "ALL")]
+    print("\n=== HALLUCINATION SCORE SUMMARY (0 = zero hallucinations, lower is better!) ===")
+    print(ov[["organ", "empty_fp", "empty_fp_pct", "missed_abstain_pct", "hallucination_score", "assd_med_mm", "vox_dice_med", "p_vs_prior"]].to_string(index=False), flush=True)
+    print(f"\nMEAN HALLUCINATION SCORE ACROSS ALL 10 ORGANS: {ov['hallucination_score'].mean():.2f} / 100 (empty FP mean: {ov['empty_fp_pct'].mean():.2f}%)", flush=True)
 
 
 if __name__ == "__main__":
