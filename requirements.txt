@@ -1,0 +1,12 @@
+numpy>=2.0
+scipy>=1.14
+pandas>=2.2
+scikit-learn>=1.5
+faiss-cpu>=1.9
+fastembed>=0.5
+trimesh>=4.4
+nibabel>=5.2
+scikit-image>=0.24
+requests>=2.31
+tqdm>=4.66
+pytest>=8.0

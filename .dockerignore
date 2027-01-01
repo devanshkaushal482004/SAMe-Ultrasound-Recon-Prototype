@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/raw/
+data/processed/demo_output.json
+data/processed/same_paper_run.json
+data/processed/same_totalseg_run.json
+*.pdf
+tests/
+.git/

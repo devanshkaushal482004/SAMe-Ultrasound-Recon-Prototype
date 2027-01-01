@@ -1,0 +1,49 @@
+{
+  "elapsed_min": -382.65259009599686,
+  "segmenter_stats": {
+    "right_kidney": {
+      "n_train_subj": 110,
+      "n_val_subj": 28,
+      "n_test_subj": 50,
+      "val_dice_2d": 0.44857975523326954,
+      "test_dice_2d_mean": 0.34836170694164426,
+      "thr": 0.58,
+      "n_vis_gt_frames": 350,
+      "n_missed_frames": 1,
+      "missed_pct": 0.2857142857142857
+    },
+    "left_kidney": {
+      "n_train_subj": 110,
+      "n_val_subj": 28,
+      "n_test_subj": 50,
+      "val_dice_2d": 0.454437954096792,
+      "test_dice_2d_mean": 0.37736511433399983,
+      "thr": 0.58,
+      "n_vis_gt_frames": 373,
+      "n_missed_frames": 0,
+      "missed_pct": 0.0
+    },
+    "bladder": {
+      "n_train_subj": 110,
+      "n_val_subj": 28,
+      "n_test_subj": 50,
+      "val_dice_2d": 0.6327426380019573,
+      "test_dice_2d_mean": 0.6405574543253306,
+      "thr": 0.45,
+      "n_vis_gt_frames": 356,
+      "n_missed_frames": 9,
+      "missed_pct": 2.5280898876404496
+    },
+    "thyroid": {
+      "n_train_subj": 110,
+      "n_val_subj": 28,
+      "n_test_subj": 50,
+      "val_dice_2d": 0.3017500138503696,
+      "test_dice_2d_mean": 0.08236623050834255,
+      "thr": 0.45,
+      "n_vis_gt_frames": 136,
+      "n_missed_frames": 51,
+      "missed_pct": 37.5
+    }
+  }
+}

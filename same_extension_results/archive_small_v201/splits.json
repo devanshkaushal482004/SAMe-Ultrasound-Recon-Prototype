@@ -1,0 +1,242 @@
+{
+  "dataset": "TotalSegmentator_dataset_small_v201",
+  "seed": 42,
+  "target_ratio_from_prompt": {
+    "train": 54,
+    "val": 15,
+    "test": 33
+  },
+  "total_cached_subjects": 102,
+  "eligible_count": 66,
+  "counts": {
+    "train": 35,
+    "val": 10,
+    "test": 21
+  },
+  "train": [
+    "s0250",
+    "s0461",
+    "s0477",
+    "s0519",
+    "s0629",
+    "s0762",
+    "s0777",
+    "s0812",
+    "s0878",
+    "s0885",
+    "s0912",
+    "s0915",
+    "s0928",
+    "s0950",
+    "s0963",
+    "s0965",
+    "s0970",
+    "s1086",
+    "s1123",
+    "s1233",
+    "s1336",
+    "s1350",
+    "s1361",
+    "s1369",
+    "s1372",
+    "s1373",
+    "s1374",
+    "s1383",
+    "s1384",
+    "s1388",
+    "s1390",
+    "s1397",
+    "s1403",
+    "s1404",
+    "s1405"
+  ],
+  "val": [
+    "s0358",
+    "s0649",
+    "s0763",
+    "s1029",
+    "s1082",
+    "s1124",
+    "s1287",
+    "s1391",
+    "s1395",
+    "s1400"
+  ],
+  "test": [
+    "s0011",
+    "s0344",
+    "s0513",
+    "s0591",
+    "s0703",
+    "s0720",
+    "s0726",
+    "s0727",
+    "s0859",
+    "s0903",
+    "s1127",
+    "s1206",
+    "s1267",
+    "s1348",
+    "s1358",
+    "s1364",
+    "s1365",
+    "s1366",
+    "s1371",
+    "s1379",
+    "s1387"
+  ],
+  "excluded": {
+    "s0058": "Reserved for separate physical kidney phantom",
+    "s0223": "Missing right_kidney in cached organs",
+    "s0310": "Missing right_kidney in cached organs",
+    "s0357": "Right kidney truncated at z-border (bot=400, top=0 vox)",
+    "s0363": "Missing right_kidney in cached organs",
+    "s0407": "Right kidney truncated at z-border (bot=759, top=0 vox)",
+    "s0419": "Missing right_kidney in cached organs",
+    "s0425": "Missing right_kidney in cached organs",
+    "s0454": "Missing real skeleton/bone cloud",
+    "s0481": "Missing right_kidney in cached organs",
+    "s0511": "Right kidney truncated at z-border (bot=107, top=0 vox)",
+    "s0522": "Right kidney truncated at z-border (bot=409, top=0 vox)",
+    "s0573": "Missing right_kidney in cached organs",
+    "s0582": "Missing right_kidney in cached organs",
+    "s0747": "Right kidney truncated at z-border (bot=912, top=0 vox)",
+    "s0811": "Right kidney truncated at z-border (bot=850, top=0 vox)",
+    "s0815": "Missing real skeleton/bone cloud",
+    "s0866": "Right kidney truncated at z-border (bot=593, top=0 vox)",
+    "s0908": "Right kidney truncated at z-border (bot=354, top=0 vox)",
+    "s0914": "Right kidney truncated at z-border (bot=583, top=0 vox)",
+    "s0999": "Missing right_kidney in cached organs",
+    "s1042": "Missing right_kidney in cached organs",
+    "s1144": "Right kidney truncated at z-border (bot=439, top=0 vox)",
+    "s1164": "Right kidney truncated at z-border (bot=1048, top=0 vox)",
+    "s1167": "Right kidney truncated at z-border (bot=927, top=0 vox)",
+    "s1221": "Right kidney truncated at z-border (bot=435, top=0 vox)",
+    "s1245": "Right kidney truncated at z-border (bot=736, top=0 vox)",
+    "s1337": "Right kidney truncated at z-border (bot=380, top=0 vox)",
+    "s1353": "Right kidney truncated at z-border (bot=662, top=0 vox)",
+    "s1359": "Missing right_kidney in cached organs",
+    "s1370": "Right kidney truncated at z-border (bot=958, top=0 vox)",
+    "s1378": "Missing real skeleton/bone cloud",
+    "s1385": "Right kidney truncated at z-border (bot=0, top=291 vox)",
+    "s1389": "Right kidney truncated at z-border (bot=913, top=0 vox)",
+    "s1399": "Missing right_kidney in cached organs",
+    "s1401": "Right kidney truncated at z-border (bot=0, top=741 vox)"
+  },
+  "minor_border_touches_kept": {
+    "s0357": {
+      "z_bot": 400,
+      "z_top": 0,
+      "vol_ml": 6.8
+    },
+    "s0407": {
+      "z_bot": 759,
+      "z_top": 0,
+      "vol_ml": 90.1
+    },
+    "s0511": {
+      "z_bot": 107,
+      "z_top": 0,
+      "vol_ml": 185.9
+    },
+    "s0522": {
+      "z_bot": 409,
+      "z_top": 0,
+      "vol_ml": 7.1
+    },
+    "s0747": {
+      "z_bot": 912,
+      "z_top": 0,
+      "vol_ml": 41.3
+    },
+    "s0811": {
+      "z_bot": 850,
+      "z_top": 0,
+      "vol_ml": 64.0
+    },
+    "s0866": {
+      "z_bot": 593,
+      "z_top": 0,
+      "vol_ml": 80.3
+    },
+    "s0908": {
+      "z_bot": 354,
+      "z_top": 0,
+      "vol_ml": 104.3
+    },
+    "s0914": {
+      "z_bot": 583,
+      "z_top": 0,
+      "vol_ml": 13.3
+    },
+    "s1144": {
+      "z_bot": 439,
+      "z_top": 0,
+      "vol_ml": 6.9
+    },
+    "s1164": {
+      "z_bot": 1048,
+      "z_top": 0,
+      "vol_ml": 86.3
+    },
+    "s1167": {
+      "z_bot": 927,
+      "z_top": 0,
+      "vol_ml": 37.6
+    },
+    "s1221": {
+      "z_bot": 435,
+      "z_top": 0,
+      "vol_ml": 41.7
+    },
+    "s1245": {
+      "z_bot": 736,
+      "z_top": 0,
+      "vol_ml": 20.2
+    },
+    "s1337": {
+      "z_bot": 380,
+      "z_top": 0,
+      "vol_ml": 5.7
+    },
+    "s1353": {
+      "z_bot": 662,
+      "z_top": 0,
+      "vol_ml": 24.4
+    },
+    "s1370": {
+      "z_bot": 958,
+      "z_top": 0,
+      "vol_ml": 83.0
+    },
+    "s1385": {
+      "z_bot": 0,
+      "z_top": 291,
+      "vol_ml": 114.0
+    },
+    "s1389": {
+      "z_bot": 913,
+      "z_top": 0,
+      "vol_ml": 30.4
+    },
+    "s1401": {
+      "z_bot": 0,
+      "z_top": 741,
+      "vol_ml": 52.3
+    }
+  },
+  "eligible_organ_counts": {
+    "aorta": 66,
+    "bladder": 62,
+    "heart": 63,
+    "ivc": 66,
+    "left_kidney": 65,
+    "liver": 66,
+    "lung": 65,
+    "pancreas": 66,
+    "right_kidney": 66,
+    "spleen": 64,
+    "thyroid": 51
+  },
+  "note": "Only 66 of 102 cached subjects contain full non-truncated right_kidney, skin, non-empty ribs, and non-empty spine (with s0058 permanently excluded). Proportional seeded split preserves the ~54:15:33 ratio."
+}

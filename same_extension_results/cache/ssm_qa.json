@@ -1,0 +1,201 @@
+{
+  "n_train": 35,
+  "template_subject": "s1397",
+  "n_vertices": 1558,
+  "n_faces": 3112,
+  "n_modes_95": 26,
+  "explained_var_pct": 95.57542187281956,
+  "mean_rms_cm": 3.594788074797178,
+  "corr_mean_sym_err_mm": 1.4866857142857142,
+  "corr_max_sym_err_mm": 3.255,
+  "loo_pca_mean_err_mm": 2.1503427665540773,
+  "loo_pca_std_err_mm": 0.5402704651580355,
+  "sigma_pos_mm": [
+    8.0351628188759,
+    18.576357852175242,
+    18.35470292087743
+  ],
+  "sigma_log_scale": 0.07214165655704909,
+  "joint_names": [
+    "spine_1",
+    "spine_2",
+    "right_hip"
+  ],
+  "per_subject_qa": [
+    {
+      "subject": "s0250",
+      "mean_sym_err_mm": 1.147,
+      "p99_err_mm": 7.865
+    },
+    {
+      "subject": "s0461",
+      "mean_sym_err_mm": 0.984,
+      "p99_err_mm": 5.674
+    },
+    {
+      "subject": "s0477",
+      "mean_sym_err_mm": 0.982,
+      "p99_err_mm": 5.084
+    },
+    {
+      "subject": "s0519",
+      "mean_sym_err_mm": 1.746,
+      "p99_err_mm": 18.312
+    },
+    {
+      "subject": "s0629",
+      "mean_sym_err_mm": 1.116,
+      "p99_err_mm": 8.417
+    },
+    {
+      "subject": "s0762",
+      "mean_sym_err_mm": 2.005,
+      "p99_err_mm": 21.013
+    },
+    {
+      "subject": "s0777",
+      "mean_sym_err_mm": 3.255,
+      "p99_err_mm": 20.275
+    },
+    {
+      "subject": "s0812",
+      "mean_sym_err_mm": 2.318,
+      "p99_err_mm": 22.115
+    },
+    {
+      "subject": "s0878",
+      "mean_sym_err_mm": 1.248,
+      "p99_err_mm": 9.988
+    },
+    {
+      "subject": "s0885",
+      "mean_sym_err_mm": 2.443,
+      "p99_err_mm": 22.148
+    },
+    {
+      "subject": "s0912",
+      "mean_sym_err_mm": 1.18,
+      "p99_err_mm": 8.128
+    },
+    {
+      "subject": "s0915",
+      "mean_sym_err_mm": 1.046,
+      "p99_err_mm": 8.702
+    },
+    {
+      "subject": "s0928",
+      "mean_sym_err_mm": 1.119,
+      "p99_err_mm": 6.105
+    },
+    {
+      "subject": "s0950",
+      "mean_sym_err_mm": 0.924,
+      "p99_err_mm": 3.86
+    },
+    {
+      "subject": "s0963",
+      "mean_sym_err_mm": 1.474,
+      "p99_err_mm": 12.005
+    },
+    {
+      "subject": "s0965",
+      "mean_sym_err_mm": 1.181,
+      "p99_err_mm": 10.706
+    },
+    {
+      "subject": "s0970",
+      "mean_sym_err_mm": 0.938,
+      "p99_err_mm": 5.123
+    },
+    {
+      "subject": "s1086",
+      "mean_sym_err_mm": 1.044,
+      "p99_err_mm": 3.19
+    },
+    {
+      "subject": "s1123",
+      "mean_sym_err_mm": 1.124,
+      "p99_err_mm": 5.878
+    },
+    {
+      "subject": "s1233",
+      "mean_sym_err_mm": 3.188,
+      "p99_err_mm": 19.429
+    },
+    {
+      "subject": "s1336",
+      "mean_sym_err_mm": 2.241,
+      "p99_err_mm": 18.187
+    },
+    {
+      "subject": "s1350",
+      "mean_sym_err_mm": 1.468,
+      "p99_err_mm": 14.19
+    },
+    {
+      "subject": "s1361",
+      "mean_sym_err_mm": 1.166,
+      "p99_err_mm": 8.797
+    },
+    {
+      "subject": "s1369",
+      "mean_sym_err_mm": 1.348,
+      "p99_err_mm": 10.999
+    },
+    {
+      "subject": "s1372",
+      "mean_sym_err_mm": 1.3,
+      "p99_err_mm": 13.223
+    },
+    {
+      "subject": "s1373",
+      "mean_sym_err_mm": 1.164,
+      "p99_err_mm": 8.925
+    },
+    {
+      "subject": "s1374",
+      "mean_sym_err_mm": 2.355,
+      "p99_err_mm": 17.593
+    },
+    {
+      "subject": "s1383",
+      "mean_sym_err_mm": 2.157,
+      "p99_err_mm": 22.105
+    },
+    {
+      "subject": "s1384",
+      "mean_sym_err_mm": 1.495,
+      "p99_err_mm": 12.827
+    },
+    {
+      "subject": "s1388",
+      "mean_sym_err_mm": 0.94,
+      "p99_err_mm": 3.942
+    },
+    {
+      "subject": "s1390",
+      "mean_sym_err_mm": 1.834,
+      "p99_err_mm": 13.484
+    },
+    {
+      "subject": "s1397",
+      "mean_sym_err_mm": 1.038,
+      "p99_err_mm": 4.334
+    },
+    {
+      "subject": "s1403",
+      "mean_sym_err_mm": 1.199,
+      "p99_err_mm": 7.467
+    },
+    {
+      "subject": "s1404",
+      "mean_sym_err_mm": 0.878,
+      "p99_err_mm": 2.897
+    },
+    {
+      "subject": "s1405",
+      "mean_sym_err_mm": 0.989,
+      "p99_err_mm": 5.778
+    }
+  ]
+}

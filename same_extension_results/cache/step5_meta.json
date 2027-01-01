@@ -1,0 +1,22 @@
+{
+  "n_test": 21,
+  "noise_sigma_mm": 1.5,
+  "trans_err_mm": 2.0,
+  "rot_err_deg": 2.0,
+  "mean_runtime_s": 0.16788598246473288,
+  "std_runtime_s": 0.026820844995833277,
+  "qualitative_picks": {
+    "best": {
+      "subject": "s0727",
+      "assd_mm_30pct": 4.798
+    },
+    "median": {
+      "subject": "s1364",
+      "assd_mm_30pct": 5.888
+    },
+    "worst": {
+      "subject": "s0344",
+      "assd_mm_30pct": 7.264
+    }
+  }
+}

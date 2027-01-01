@@ -1,0 +1,26 @@
+{
+  "n_test_subjects": 21,
+  "n_test_pairs": 224,
+  "overall_rel_reduction_pct": 17.052185524706022,
+  "overall_rel_reduction_ci95_low": 8.972803022013613,
+  "overall_rel_reduction_ci95_high": 24.456389580369546,
+  "right_kidney_rel_reduction_pct": 1.6537909330001141,
+  "right_kidney_rel_reduction_ci95_low": -24.311795075109412,
+  "right_kidney_rel_reduction_ci95_high": 23.78797278887537,
+  "n_organs_sig_improved_centroid_holm": 2,
+  "organs_sig_improved": [
+    "pancreas",
+    "ivc"
+  ],
+  "organs_not_sig": [
+    "aorta",
+    "bladder",
+    "heart",
+    "left_kidney",
+    "right_kidney",
+    "liver",
+    "lung",
+    "spleen",
+    "thyroid"
+  ]
+}

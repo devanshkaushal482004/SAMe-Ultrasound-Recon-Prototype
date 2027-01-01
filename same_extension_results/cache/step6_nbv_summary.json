@@ -1,0 +1,17 @@
+{
+  "proposed_nbv": {
+    "views_to_assd_lt_3mm": null,
+    "final_assd_mean_mm": 13.142712512423357,
+    "final_assd_std_mm": 9.329683614408745
+  },
+  "fixed_sweep": {
+    "views_to_assd_lt_3mm": null,
+    "final_assd_mean_mm": 12.244466076692433,
+    "final_assd_std_mm": 8.782330578939641
+  },
+  "random_valid": {
+    "views_to_assd_lt_3mm": null,
+    "final_assd_mean_mm": 12.728635781915377,
+    "final_assd_std_mm": 8.63763446931331
+  }
+}

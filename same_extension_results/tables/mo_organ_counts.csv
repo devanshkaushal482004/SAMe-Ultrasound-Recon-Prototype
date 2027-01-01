@@ -1,0 +1,11 @@
+organ,model_type,n_train,n_val,n_test,n_total_ok,n_excluded_from_555,missing,z_truncated,too_small_or_short,other_fail
+right_kidney,surface_pca_ssm,333,83,139,555,0,0,0,0,0
+left_kidney,surface_pca_ssm,324,82,133,539,16,5,11,0,0
+liver,surface_pca_ssm,315,74,129,518,37,0,37,0,0
+spleen,surface_pca_ssm,319,77,129,525,30,5,24,1,0
+gallbladder,surface_pca_ssm,287,65,115,467,88,75,0,13,0
+bladder,surface_pca_ssm,266,64,114,444,111,86,24,1,0
+pancreas,surface_pca_ssm,328,82,138,548,7,1,5,1,0
+thyroid,surface_pca_ssm,138,35,59,232,323,235,87,1,0
+aorta,vessel_centerline_radius,333,83,139,555,0,0,0,0,0
+ivc,vessel_centerline_radius,333,83,139,555,0,0,0,0,0

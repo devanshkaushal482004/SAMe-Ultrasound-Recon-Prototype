@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAMe · Interactive 3D Ultrasound Initialization Simulator</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --panel: #0d0d0d;
+      --panel-alt: #141414;
+      --border: #2a2a2a;
+      --text: #e8e8e8;
+      --muted: #8c8c8c;
+      --teal: #e5e5e5;
+      --teal-dim: rgba(235, 235, 235, 0.12);
+      --amber: #a3a3a3;
+      --amber-dim: rgba(163, 163, 163, 0.12);
+      --red: #525252;
+      --violet: #b8b8b8;
+      --blue: #d4d4d4;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: var(--bg); color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+    #app {
+      display: grid;
+      grid-template-columns: 330px 1fr 340px;
+      grid-template-rows: 50px 1fr;
+      height: 100vh; width: 100vw;
+    }
+    header {
+      grid-column: 1 / -1;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px;
+      background: #0a0a0a;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.02em; font-size: 14px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: #f0f0f0; box-shadow: 0 0 8px rgba(255,255,255,0.65); }
+    .header-badges { display: flex; gap: 8px; align-items: center; }
+    .badge {
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--panel-alt); color: var(--muted);
+    }
+    .badge.teal { color: var(--teal); border-color: rgba(229,229,229,0.35); background: var(--teal-dim); }
+    .badge.amber { color: var(--amber); border-color: rgba(163,163,163,0.4); background: var(--amber-dim); }
+
+    aside {
+      background: var(--panel);
+      overflow-y: auto;
+      padding: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    #left-panel { border-right: 1px solid var(--border); }
+    #right-panel { border-left: 1px solid var(--border); }
+
+    .card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .card h3 {
+      margin: 0 0 8px 0; font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted); font-weight: 700;
+    }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    textarea, select {
+      width: 100%; background: #080808; color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 8px 9px; font-size: 12.5px; font-family: inherit;
+      outline: none;
+    }
+    textarea:focus, select:focus { border-color: #d4d4d4; }
+    textarea { resize: vertical; min-height: 62px; }
+    .btn {
+      width: 100%; margin-top: 8px; padding: 9px 12px;
+      border-radius: 8px; border: 1px solid #d4d4d4; cursor: pointer;
+      font-weight: 700; font-size: 12.5px; letter-spacing: 0.02em;
+      background: linear-gradient(135deg, #f0f0f0, #b8b8b8); color: #0a0a0a;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.45; cursor: wait; }
+    .btn-ghost {
+      background: #0a0a0a; color: var(--text); border: 1px solid var(--border);
+      padding: 6px 9px; border-radius: 6px; cursor: pointer; font-size: 11.5px; font-weight: 600;
+    }
+    .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+    .btn-ghost.active { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .chip {
+      padding: 4px 8px; border-radius: 6px; font-size: 11px;
+      background: #0a0a0a; border: 1px solid var(--border); color: #d4d4d4;
+      cursor: pointer; transition: all 0.12s;
+    }
+    .chip:hover { border-color: var(--teal); color: var(--teal); }
+    .chip.warn:hover { border-color: var(--amber); color: var(--amber); }
+
+    .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .toggle {
+      display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #d4d4d4;
+      cursor: pointer; user-select: none;
+    }
+    .toggle input { accent-color: var(--teal); margin: 0; }
+
+    #viewport-wrap {
+      position: relative; width: 100%; height: 100%;
+      background: radial-gradient(circle at 50% 42%, #1a1a1a 0%, #030303 75%);
+      overflow: hidden;
+    }
+    #viewport { width: 100%; height: 100%; display: block; }
+    #viewport-overlay {
+      position: absolute; top: 12px; left: 14px; pointer-events: none;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .overlay-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(12, 12, 12, 0.84); backdrop-filter: blur(6px);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 12px;
+    }
+    .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+    #legend {
+      position: absolute; bottom: 56px; left: 14px; pointer-events: none;
+      background: rgba(12, 12, 12, 0.82); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; display: flex; flex-wrap: wrap; gap: 10px;
+      font-size: 11px; color: var(--muted);
+    }
+    .leg-item { display: flex; align-items: center; gap: 5px; }
+
+    #timeline-bar {
+      position: absolute; bottom: 10px; left: 14px; right: 14px;
+      background: rgba(12, 12, 12, 0.88); backdrop-filter: blur(6px);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 12px; display: flex; align-items: center; gap: 10px;
+    }
+    #timeline-bar input[type=range] { flex: 1; accent-color: var(--teal); cursor: pointer; }
+    #frame-label { font-variant-numeric: tabular-nums; font-size: 11px; color: var(--muted); min-width: 78px; text-align: right; }
+
+    #bmode-canvas {
+      width: 100%; height: 245px; display: block;
+      background: #060606; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .sim-banner {
+      margin-top: 6px; padding: 4px 8px; border-radius: 6px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-align: center;
+      color: var(--amber); background: var(--amber-dim); border: 1px solid rgba(163,163,163,0.35);
+    }
+    .metrics-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+    }
+    .metric {
+      background: #0a0a0a; border: 1px solid var(--border); border-radius: 7px; padding: 7px 8px;
+    }
+    .metric .k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric .v { font-size: 15px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .metric .v.teal { color: var(--teal); }
+    .metric .v.amber { color: var(--amber); }
+    .metric .v.red { color: var(--red); }
+
+    .ev-item {
+      padding: 6px 8px; border-radius: 6px; background: #0a0a0a;
+      border: 1px solid var(--border); margin-bottom: 5px; font-size: 11px;
+    }
+    .ev-item .top { display: flex; justify-content: space-between; color: var(--teal); font-weight: 600; }
+    .ev-item .dx { color: var(--text); margin-top: 2px; }
+    .ev-item .locs { color: var(--muted); margin-top: 2px; font-size: 10.5px; }
+
+    .alert {
+      padding: 9px 10px; border-radius: 8px; font-size: 12px; line-height: 1.45;
+      background: rgba(180,180,180,0.12); border: 1px solid rgba(200,200,200,0.40); color: #e5e5e5;
+    }
+    .alert.error { background: rgba(90,90,90,0.22); border-color: rgba(160,160,160,0.50); color: #d4d4d4; }
+    .cand-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 8px; border-radius: 6px; background: #080808; border: 1px solid var(--border);
+      font-size: 11px; margin-bottom: 4px; cursor: pointer;
+    }
+    .cand-row.active { border-color: #f0f0f0; background: var(--teal-dim); }
+    .progress-bar { height: 7px; border-radius: 999px; background: #0a0a0a; border: 1px solid var(--border); overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #a3a3a3, #f5f5f5); width: 0%; transition: width 0.12s; }
+    .small { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    #logout-link {
+      display: none; text-decoration: none; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; color: #e5e5e5;
+      border: 1px solid rgba(163,163,163,0.4); background: rgba(163,163,163,0.12);
+    }
+    #mobile-tabs { display: none; }
+
+    /* Mobile-responsive phone layout (touch-orbit 3D viewport on top + tabbed drawers below) */
+    @media (max-width: 900px) {
+      html, body { overflow: hidden; }
+      #app {
+        display: flex; flex-direction: column; height: 100dvh; width: 100vw;
+      }
+      header { padding: 0 10px; height: 44px; flex-shrink: 0; }
+      .brand { font-size: 12.5px; gap: 7px; }
+      .header-badges .badge:not(.amber) { display: none; }
+      .header-badges .badge.amber { font-size: 9.5px; padding: 2px 6px; }
+      #viewport-wrap { flex: 0 0 46dvh; width: 100%; order: 1; }
+      #legend { display: none; }
+      #timeline-bar { bottom: 6px; left: 8px; right: 8px; padding: 5px 8px; gap: 6px; }
+      #frame-label { min-width: 58px; font-size: 10px; }
+      #mobile-tabs {
+        display: grid; grid-template-columns: 1fr 1fr; order: 2; flex-shrink: 0;
+        background: #0d0d0d; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      }
+      .mtab {
+        padding: 10px 6px; border: none; background: transparent; color: var(--muted);
+        font-weight: 700; font-size: 12px; cursor: pointer;
+        border-bottom: 2px solid transparent;
+      }
+      .mtab.active { color: var(--teal); border-bottom-color: var(--teal); background: rgba(229,229,229,0.06); }
+      aside {
+        order: 3; flex: 1 1 auto; border: none !important; padding: 10px; display: none;
+        overflow-y: auto; -webkit-overflow-scrolling: touch;
+      }
+      aside.m-open { display: flex; }
+      .btn { min-height: 42px; font-size: 13.5px; }
+      .chip { padding: 6px 9px; font-size: 11.5px; }
+      #bmode-canvas { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>SAMe · 3D Live Ultrasound Initialization Simulator</span>
+    </div>
+    <div class="header-badges">
+      <span class="badge teal">CSG: MedCaseReasoning + Uberon</span>
+      <span class="badge teal">ARI/ATI: 102 Real TotalSegmentator CTs</span>
+      <span class="badge amber">Software Simulation · No Real Patient US</span>
+      <a id="logout-link" href="/logout">Sign Out</a>
+    </div>
+  </header>
+
+  <div id="mobile-tabs">
+    <button class="mtab active" data-target="left-panel">Complaint &amp; Layers</button>
+    <button class="mtab" data-target="right-panel">2D US &amp; Metrics</button>
+  </div>
+
+  <aside id="left-panel" class="m-open">
+    <div class="card">
+      <h3>1 · Patient Complaint (Everyday Words)</h3>
+      <label for="query-input">Describe the problem in normal day-to-day words:</label>
+      <textarea id="query-input">My upper right belly hurts after oily food, I have fever, and my urine looks dark yellow</textarea>
+      <div class="chips" id="preset-chips"></div>
+      <button class="btn" id="scan-btn">Analyze &amp; Animate Probe</button>
+      <div id="status-box" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h3>2 · Real Human CT Patient</h3>
+      <label for="patient-select">Switch body habitus (TotalSegmentator v2.0.1):</label>
+      <select id="patient-select"></select>
+      <div class="small" style="margin-top:6px;">
+        All skin surfaces, rib cages, spines, and 11 internal organs are loaded directly from real human CT scans (CC BY 4.0).
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>3 · 3D Layer Controls</h3>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="tog-skin" checked /> Outer Skin</label>
+        <label class="toggle"><input type="checkbox" id="tog-ribs" checked /> Ribs &amp; Spine</label>
+        <label class="toggle"><input type="checkbox" id="tog-organs" checked /> Other Organs</label>
+        <label class="toggle"><input type="checkbox" id="tog-rays" checked /> Acoustic Fan</label>
+        <label class="toggle"><input type="checkbox" id="tog-same" checked /> SAMe Template</label>
+        <label class="toggle"><input type="checkbox" id="tog-target" checked /> Target Marker</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>4 · Grounded Clinical Evidence (CSG)</h3>
+      <div id="csg-summary" class="small">Submit a complaint to run semantic grounding.</div>
+      <div id="evidence-list" style="margin-top:7px;"></div>
+    </div>
+  </aside>
+
+  <main id="viewport-wrap">
+    <canvas id="viewport"></canvas>
+    <div id="viewport-overlay">
+      <div class="overlay-pill" id="hud-title">
+        <span style="color:var(--teal);font-weight:700;">READY</span>
+        <span id="hud-sub" style="color:var(--muted);">Loading real CT anatomy…</span>
+      </div>
+    </div>
+    <div id="legend">
+      <div class="leg-item"><span class="swatch" style="background:#f5f5f5;"></span>Seen Surface / Clear Organ Hit</div>
+      <div class="leg-item"><span class="swatch" style="background:#666666;"></span>Predicted / Unseen Organ</div>
+      <div class="leg-item"><span class="swatch" style="background:#262626;border:1px solid #737373;"></span>Rib / Bone Shadow (Blocked)</div>
+      <div class="leg-item"><span class="swatch" style="background:#a3a3a3;border:1px dashed #e5e5e5;"></span>SAMe Scaled Template (Wire)</div>
+    </div>
+    <div id="timeline-bar">
+      <button class="btn-ghost active" id="play-btn">Pause</button>
+      <button class="btn-ghost" id="reset-btn">Replay</button>
+      <button class="btn-ghost" id="speed-btn">1×</button>
+      <input type="range" id="scrubber" min="0" max="100" value="0" />
+      <span id="frame-label">Approach</span>
+    </div>
+  </main>
+
+  <aside id="right-panel">
+    <div class="card">
+      <h3>Live 2D Ultrasound Fan Cross-Section</h3>
+      <canvas id="bmode-canvas" width="310" height="245"></canvas>
+      <div class="sim-banner">CT-SIMULATED ACOUSTIC VIEW · NOT REAL PATIENT US</div>
+    </div>
+
+    <div class="card">
+      <h3>Honest Scan Metrics</h3>
+      <div class="metrics-grid">
+        <div class="metric"><div class="k">Target Depth</div><div class="v teal" id="m-depth">—</div></div>
+        <div class="metric"><div class="k">Rib Clearance</div><div class="v" id="m-skel">—</div></div>
+        <div class="metric"><div class="k">Normal Align</div><div class="v" id="m-align">—</div></div>
+        <div class="metric"><div class="k">Prior Error</div><div class="v amber" id="m-err">—</div></div>
+        <div class="metric"><div class="k">Rays Hit / Blk</div><div class="v" id="m-rays">—</div></div>
+        <div class="metric"><div class="k">Prior σ (mm)</div><div class="v" id="m-sigma">—</div></div>
+      </div>
+      <div style="margin-top:9px; display:flex; justify-content:space-between; font-size:11px;">
+        <span style="color:var(--teal); font-weight:600;">Organ Surface Seen vs. Predicted</span>
+        <span id="m-seen-pct" style="font-variant-numeric:tabular-nums;">0.0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="seen-bar"></div></div>
+      <div class="small" id="m-runtime" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="card">
+      <h3>Top Skin-Contact Windows (ATI)</h3>
+      <div id="cand-list" class="small">Run a scan to inspect ranked acoustic windows.</div>
+    </div>
+  </aside>
+</div>
+
+<script src="/static/vendor/three.min.js"></script>
+<script src="/static/vendor/OrbitControls.js"></script>
+<script>
+(() => {
+  const PRESETS = [
+    { label: "Liver / Gallbladder", q: "Right upper quadrant pain with jaundice, fever, and dark urine" },
+    { label: "Left Kidney", q: "Severe left flank pain with blood in urine and renal colic" },
+    { label: "Right Kidney", q: "Sharp right flank pain radiating to groin with hematuria" },
+    { label: "Pancreas", q: "Epigastric pain radiating to back with nausea, vomiting, and elevated lipase" },
+    { label: "Heart", q: "Chest pain, shortness of breath, orthopnea, and leg swelling" },
+    { label: "Aorta", q: "Sudden tearing back pain with low blood pressure and pulsatile abdominal mass" },
+    { label: "Thyroid", q: "Painless anterior neck swelling with hoarseness" },
+    { label: "Bladder", q: "Suprapubic pain with difficulty urinating and urinary retention" },
+    { label: "Spleen", q: "Left upper quadrant pain and fullness after abdominal trauma" },
+    { label: "Vague Pain", q: "my stomach hurts", warn: true },
+    { label: "Ankle [OOD]", q: "I sprained my left ankle playing basketball yesterday", warn: true },
+  ];
+
+  const ORGAN_COLORS = {
+    liver: 0x8a8a8a, right_kidney: 0x999999, left_kidney: 0x999999,
+    spleen: 0x828282, pancreas: 0x919191, bladder: 0x737373,
+    heart: 0xa6a6a6, lung: 0x4a4a4a, aorta: 0xb5b5b5, ivc: 0x9e9e9e, thyroid: 0x949494
+  };
+
+  // --- Three.js Setup (lightweight WebGL, smooth on GT 730) ---
+  const canvas = document.getElementById("viewport");
+  const wrap = document.getElementById("viewport-wrap");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 400);
+  // Facing the patient anteriorly (after -90 deg X rotation, +Z_RAS -> +Y, +Y_RAS -> -Z)
+  camera.position.set(-18, 12, -92);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.target.set(0, 0, 0);
+
+  // Clean CT-workstation monochrome studio lighting
+  scene.add(new THREE.AmbientLight(0xe5e5e5, 0.55));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 0.92);
+  keyLight.position.set(-40, 60, -70);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0xb8b8b8, 0.50);
+  rimLight.position.set(50, 20, 60);
+  scene.add(rimLight);
+
+  // Root container rotated from RAS+ (+Z up, +Y anterior) into Three.js (+Y up, -Z anterior)
+  const bodyRoot = new THREE.Group();
+  bodyRoot.rotation.x = -Math.PI / 2;
+  scene.add(bodyRoot);
+
+  const layers = {
+    skin: new THREE.Group(),
+    ribs: new THREE.Group(),
+    organs: new THREE.Group(),
+    targetOrgan: new THREE.Group(),
+    sameTemplate: new THREE.Group(),
+    marker: new THREE.Group(),
+    rays: new THREE.Group(),
+    probe: new THREE.Group(),
+  };
+  Object.values(layers).forEach(g => bodyRoot.add(g));
+
+  // Build articulated 3D Ultrasound Probe (+Z points INWARD along beam, tip at origin!)
+  let probeHeadMesh = null;
+  let probeContactRing = null;
+  function buildProbeModel(probeType) {
+    while (layers.probe.children.length) layers.probe.remove(layers.probe.children[0]);
+    const matBody = new THREE.MeshStandardMaterial({ color: 0xd9d9d9, roughness: 0.35, metalness: 0.15 });
+    const matGrip = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.58, metalness: 0.25 });
+    const matLens = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, emissive: 0x404040, emissiveIntensity: 0.55, roughness: 0.22 });
+
+    // Acoustic lens right at origin (z=0), extending handle back along -Z!
+    if (probeType === "linear") {
+      probeHeadMesh = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.8, 1.2), matLens);
+      probeHeadMesh.position.set(0, 0, -0.5);
+    } else {
+      const cyl = new THREE.CylinderGeometry(2.6, 2.2, 1.9, 24, 1, false, -0.75, 1.5);
+      cyl.rotateZ(Math.PI / 2);
+      probeHeadMesh = new THREE.Mesh(cyl, matLens);
+      probeHeadMesh.position.set(0, 0, -2.0);
+    }
+    layers.probe.add(probeHeadMesh);
+
+    // Flared collar
+    const collar = new THREE.Mesh(new THREE.BoxGeometry(probeType === "linear" ? 5.6 : 4.8, 2.4, 2.8), matGrip);
+    collar.position.set(0, 0, -2.4);
+    layers.probe.add(collar);
+
+    // Main ergonomic handle
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.95, 10.5, 20), matBody);
+    handle.rotation.x = Math.PI / 2;
+    handle.position.set(0, 0, -8.8);
+    layers.probe.add(handle);
+
+    // Strain relief + curved cable
+    const relief = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.1, 3.0, 14), matGrip);
+    relief.rotation.x = Math.PI / 2;
+    relief.position.set(0, 0, -15.3);
+    layers.probe.add(relief);
+
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, -16.5),
+      new THREE.Vector3(0, -1.5, -22),
+      new THREE.Vector3(2.5, -5.0, -27),
+      new THREE.Vector3(6.0, -11.0, -29),
+    ]);
+    const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.36, 8, false), matGrip);
+    layers.probe.add(cable);
+
+    // Coupling-gel contact halo
+    const ringGeo = new THREE.RingGeometry(1.2, 2.1, 32);
+    probeContactRing = new THREE.Mesh(
+      ringGeo,
+      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
+    );
+    probeContactRing.position.set(0, 0, 0.08);
+    layers.probe.add(probeContactRing);
+    layers.probe.visible = true;
+  }
+
+  function makeBufferGeo(vArr, fArr) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(vArr, 3));
+    geo.setIndex(fArr);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  // --- App State ---
+  let currentPatientData = null;
+  let currentScan = null;
+  let targetMesh = null;
+  let targetColorAttr = null;
+  let rayLineGeo = null;
+  let rayColorAttr = null;
+  let rayLines = null;
+  let seenMaskPerFrame = [];
+
+  let playing = true;
+  let speed = 1;
+  let animTime = 0; // seconds: [0..1.6) approach, [1.6..1.6+sweepDur) sweeping back & forth
+  const APPROACH_SEC = 1.6;
+  const SWEEP_FRAME_SEC = 0.22; // ~5.3s per sweep pass
+
+  function clearGroup(g) {
+    while (g.children.length) {
+      const ch = g.children[0];
+      if (ch.geometry) ch.geometry.dispose();
+      if (ch.material) {
+        if (Array.isArray(ch.material)) ch.material.forEach(m => m.dispose());
+        else ch.material.dispose();
+      }
+      g.remove(ch);
+    }
+  }
+
+  async function loadPatientList() {
+    const r = await fetch("/api/patients");
+    const data = await r.json();
+    const sel = document.getElementById("patient-select");
+    sel.innerHTML = "";
+    data.patients.forEach((p, idx) => {
+      const opt = document.createElement("option");
+      opt.value = p.subject_id;
+      opt.textContent = p.label;
+      if (idx === Math.floor(data.patients.length / 2)) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    await loadPatient(sel.value);
+    // Run default complaint automatically on first load so the user immediately sees magic!
+    await runScan();
+  }
+
+  async function loadPatient(subjectId) {
+    document.getElementById("hud-sub").textContent = `Loading real CT patient ${subjectId}…`;
+    const r = await fetch(`/api/patient/${subjectId}`);
+    currentPatientData = await r.json();
+
+    clearGroup(layers.skin);
+    clearGroup(layers.ribs);
+    clearGroup(layers.organs);
+    clearGroup(layers.targetOrgan);
+    clearGroup(layers.sameTemplate);
+    clearGroup(layers.marker);
+    clearGroup(layers.rays);
+    layers.probe.visible = false;
+
+    // Translucent outer human CT skin (DICOM air/skin grayscale window)
+    const skinGeo = makeBufferGeo(currentPatientData.skin.v, currentPatientData.skin.f);
+    const skinMat = new THREE.MeshPhysicalMaterial({
+      color: 0xc2c2c2, roughness: 0.76, metalness: 0.0,
+      transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide
+    });
+    layers.skin.add(new THREE.Mesh(skinGeo, skinMat));
+
+    // Real rib-cage, sternum, costal cartilage, vertebrae (bright bone HU white!)
+    if (currentPatientData.skeleton_points && currentPatientData.skeleton_points.length) {
+      const sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute("position", new THREE.Float32BufferAttribute(currentPatientData.skeleton_points, 3));
+      const sMat = new THREE.PointsMaterial({ color: 0xfafafa, size: 0.78, transparent: true, opacity: 0.58 });
+      layers.ribs.add(new THREE.Points(sGeo, sMat));
+    }
+
+    renderOtherOrgans(null);
+    document.getElementById("hud-sub").textContent = `Loaded real CT ${subjectId} (${Object.keys(currentPatientData.organs).length} organs + real rib cage)`;
+  }
+
+  function renderOtherOrgans(excludeOrgan) {
+    clearGroup(layers.organs);
+    if (!currentPatientData) return;
+    Object.entries(currentPatientData.organs).forEach(([org, meshData]) => {
+      if (org === excludeOrgan) return;
+      const geo = makeBufferGeo(meshData.v, meshData.f);
+      const col = ORGAN_COLORS[org] || 0x94a3b8;
+      const mat = new THREE.MeshStandardMaterial({
+        color: col, roughness: 0.55, metalness: 0.05,
+        transparent: true, opacity: org === "lung" ? 0.12 : 0.24, depthWrite: false
+      });
+      layers.organs.add(new THREE.Mesh(geo, mat));
+    });
+  }
+
+  function buildTargetAndTemplate(scan) {
+    clearGroup(layers.targetOrgan);
+    clearGroup(layers.sameTemplate);
+    clearGroup(layers.marker);
+    clearGroup(layers.rays);
+
+    const orgData = currentPatientData.organs[scan.organ];
+    renderOtherOrgans(scan.organ);
+
+    // Target real CT organ with TotalSegmentator grayscale dual shading (dark gray=unseen -> bright ivory=seen!)
+    const tGeo = makeBufferGeo(orgData.v, orgData.f);
+    const nVerts = orgData.v.length / 3;
+    const cols = new Float32Array(nVerts * 3);
+    for (let i = 0; i < nVerts; i++) {
+      cols[i * 3] = 0.42; cols[i * 3 + 1] = 0.42; cols[i * 3 + 2] = 0.42; // dark soft-tissue gray (unseen)
+    }
+    targetColorAttr = new THREE.BufferAttribute(cols, 3);
+    tGeo.setAttribute("color", targetColorAttr);
+    const tMat = new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 0.42, metalness: 0.05,
+      transparent: true, opacity: 0.90, side: THREE.DoubleSide
+    });
+    targetMesh = new THREE.Mesh(tGeo, tMat);
+    layers.targetOrgan.add(targetMesh);
+
+    // Precompute cumulative seen masks per frame for snappy scrubbing!
+    seenMaskPerFrame = [];
+    const running = new Uint8Array(nVerts);
+    for (const fr of scan.ati.animation.frames) {
+      for (const vi of fr.newly_seen_verts) running[vi] = 1;
+      seenMaskPerFrame.push(new Uint8Array(running));
+    }
+
+    // SAMe scaled template wireframe overlay (clean silver/gray CT wireframe!)
+    const sm = scan.ari.same_template_mesh;
+    const sGeo = makeBufferGeo(sm.v, sm.f);
+    const wire = new THREE.WireframeGeometry(sGeo);
+    const wMat = new THREE.LineBasicMaterial({ color: 0xd4d4d4, transparent: true, opacity: 0.32 });
+    layers.sameTemplate.add(new THREE.LineSegments(wire, wMat));
+
+    // Exact target landmark sphere
+    const tp = scan.target_point;
+    const mGeo = new THREE.SphereGeometry(0.85, 18, 18);
+    const mMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const marker = new THREE.Mesh(mGeo, mMat);
+    marker.position.set(tp[0], tp[1], tp[2]);
+    layers.marker.add(marker);
+    const halo = new THREE.Mesh(
+      new THREE.SphereGeometry(1.45, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xbfbfbf, transparent: true, opacity: 0.28, depthWrite: false })
+    );
+    halo.position.set(tp[0], tp[1], tp[2]);
+    layers.marker.add(halo);
+
+    // Acoustic ray lines buffer (preallocated for all rays in one frame)
+    const nRays = scan.ati.animation.frames[0].rays.length;
+    rayLineGeo = new THREE.BufferGeometry();
+    rayLineGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(nRays * 2 * 3), 3));
+    rayColorAttr = new THREE.BufferAttribute(new Float32Array(nRays * 2 * 3), 3);
+    rayLineGeo.setAttribute("color", rayColorAttr);
+    rayLines = new THREE.LineSegments(
+      rayLineGeo,
+      new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.82 })
+    );
+    layers.rays.add(rayLines);
+
+    buildProbeModel(scan.ati.animation.probe_type);
+
+    // Reset timeline & UI
+    animTime = 0;
+    playing = true;
+    document.getElementById("play-btn").textContent = "Pause";
+    document.getElementById("play-btn").classList.add("active");
+    document.getElementById("scrubber").max = String(scan.ati.animation.frames.length - 1);
+    document.getElementById("scrubber").value = "0";
+  }
+
+  function applyDualColorMask(frameIdx) {
+    if (!targetColorAttr || !seenMaskPerFrame.length) return;
+    const mask = frameIdx < 0 ? null : seenMaskPerFrame[Math.min(frameIdx, seenMaskPerFrame.length - 1)];
+    const arr = targetColorAttr.array;
+    const n = arr.length / 3;
+    for (let i = 0; i < n; i++) {
+      if (mask && mask[i] === 1) {
+        arr[i * 3] = 0.96; arr[i * 3 + 1] = 0.96; arr[i * 3 + 2] = 0.96; // bright ivory-white (seen)
+      } else {
+        arr[i * 3] = 0.40; arr[i * 3 + 1] = 0.40; arr[i * 3 + 2] = 0.40; // muted CT gray (predicted/unseen)
+      }
+    }
+    targetColorAttr.needsUpdate = true;
+  }
+
+  function setProbeFromBasis(pos, xA, yA, zA) {
+    const m = new THREE.Matrix4();
+    m.makeBasis(
+      new THREE.Vector3(xA[0], xA[1], xA[2]),
+      new THREE.Vector3(yA[0], yA[1], yA[2]),
+      new THREE.Vector3(zA[0], zA[1], zA[2])
+    );
+    layers.probe.quaternion.setFromRotationMatrix(m);
+    layers.probe.position.set(pos[0], pos[1], pos[2]);
+  }
+
+  function updateRays(fr) {
+    if (!rayLineGeo) return;
+    const pos = rayLineGeo.attributes.position.array;
+    const col = rayColorAttr.array;
+    for (let i = 0; i < fr.rays.length; i++) {
+      const r = fr.rays[i];
+      const base = i * 6;
+      pos[base] = r[0]; pos[base + 1] = r[1]; pos[base + 2] = r[2];
+      pos[base + 3] = r[3]; pos[base + 4] = r[4]; pos[base + 5] = r[5];
+      let cr, cg, cb;
+      if (r[6] === 1) { cr = 0.95; cg = 0.95; cb = 0.95; }      // bright white: organ hit
+      else if (r[6] === 2) { cr = 0.22; cg = 0.22; cb = 0.22; } // dark charcoal: rib/bone shadow (blocked)
+      else { cr = 0.48; cg = 0.48; cb = 0.48; }                 // mid-gray: tissue miss
+      col[base] = cr; col[base + 1] = cg; col[base + 2] = cb;
+      col[base + 3] = cr; col[base + 4] = cg; col[base + 5] = cb;
+    }
+    rayLineGeo.attributes.position.needsUpdate = true;
+    rayColorAttr.needsUpdate = true;
+  }
+
+  // --- Live 2D CT-Simulated B-Mode Ultrasound Slice Canvas ---
+  const bCanvas = document.getElementById("bmode-canvas");
+  const bCtx = bCanvas.getContext("2d");
+  // Cached subtle speckle grain
+  const speckle = document.createElement("canvas");
+  speckle.width = 310; speckle.height = 245;
+  const sCtx = speckle.getContext("2d");
+  const sImg = sCtx.createImageData(310, 245);
+  for (let i = 0; i < sImg.data.length; i += 4) {
+    const v = 18 + Math.random() * 44;
+    sImg.data[i] = v; sImg.data[i + 1] = v + 2; sImg.data[i + 2] = v + 5; sImg.data[i + 3] = 255;
+  }
+  sCtx.putImageData(sImg, 0, 245 - 245);
+
+  function drawBModeSlice(fr, anim, isApproach) {
+    const W = bCanvas.width, H = bCanvas.height;
+    bCtx.fillStyle = "#060606";
+    bCtx.fillRect(0, 0, W, H);
+    if (!fr || !anim) {
+      bCtx.fillStyle = "#525252";
+      bCtx.font = "12px Inter, sans-serif";
+      bCtx.textAlign = "center";
+      bCtx.fillText("Waiting for scan…", W / 2, H / 2);
+      return;
+    }
+
+    const fanHalfRad = (anim.fan_deg * Math.PI) / 360;
+    const maxD = anim.depth_cm;
+    const topY = 20;
+    const rMax = H - 30;
+    const scale = rMax / maxD;
+    const isLinear = anim.probe_type === "linear";
+
+    bCtx.save();
+    // Clip to convex fan or linear rectangle
+    bCtx.beginPath();
+    if (isLinear) {
+      const halfW = 2.6 * scale * 0.5;
+      bCtx.rect(W / 2 - Math.min(halfW * 2, 105), topY, Math.min(halfW * 4, 210), rMax);
+    } else {
+      const apexY = topY - 28;
+      const r0 = 28;
+      const r1 = apexY + rMax < H ? rMax + 28 : H - 10 - apexY;
+      bCtx.arc(W / 2, apexY, r1, Math.PI / 2 - fanHalfRad, Math.PI / 2 + fanHalfRad, false);
+      bCtx.arc(W / 2, apexY, r0, Math.PI / 2 + fanHalfRad, Math.PI / 2 - fanHalfRad, true);
+      bCtx.closePath();
+    }
+    bCtx.clip();
+
+    // Base acoustic speckle + depth attenuation
+    const jx = Math.floor((Math.random() - 0.5) * 8);
+    bCtx.drawImage(speckle, jx, 0);
+    const atten = bCtx.createLinearGradient(0, topY, 0, H);
+    atten.addColorStop(0, "rgba(215,215,215,0.14)");
+    atten.addColorStop(0.5, "rgba(65,65,65,0.20)");
+    atten.addColorStop(1, "rgba(6,6,6,0.72)");
+    bCtx.fillStyle = atten;
+    bCtx.fillRect(0, 0, W, H);
+
+    // Draw dark acoustic shadow wedges for EVERY REAL rib-blocked ray!
+    const apexY = topY - 28;
+    if (fr.blocked_angles_deg && fr.blocked_angles_deg.length) {
+      bCtx.fillStyle = "rgba(0, 0, 0, 0.86)";
+      fr.blocked_angles_deg.forEach(angDeg => {
+        const a = (angDeg * Math.PI) / 180;
+        const da = 0.042;
+        if (isLinear) {
+          const x = W / 2 + (angDeg / (anim.fan_deg * 0.5)) * 95;
+          bCtx.fillRect(x - 6, topY + 20, 12, rMax);
+        } else {
+          bCtx.beginPath();
+          bCtx.moveTo(W / 2 + 40 * Math.sin(a), apexY + 40 * Math.cos(a));
+          bCtx.lineTo(W / 2 + (rMax + 40) * Math.sin(a - da), apexY + (rMax + 40) * Math.cos(a - da));
+          bCtx.lineTo(W / 2 + (rMax + 40) * Math.sin(a + da), apexY + (rMax + 40) * Math.cos(a + da));
+          bCtx.closePath();
+          bCtx.fill();
+        }
+      });
+    }
+
+    // Draw REAL organ slice polygon (near-side + far-side ray intersections!)
+    const mapPt = ([lat, dep]) => {
+      if (isLinear) return [W / 2 + lat * 28, topY + dep * scale];
+      return [W / 2 + lat * scale, topY + dep * scale];
+    };
+    if (!isApproach && fr.slice_near && fr.slice_near.length >= 2) {
+      bCtx.beginPath();
+      fr.slice_near.forEach((p, i) => {
+        const [px, py] = mapPt(p);
+        if (i === 0) bCtx.moveTo(px, py);
+        else bCtx.lineTo(px, py);
+      });
+      if (fr.slice_far && fr.slice_far.length >= 2) {
+        for (let i = fr.slice_far.length - 1; i >= 0; i--) {
+          const [px, py] = mapPt(fr.slice_far[i]);
+          bCtx.lineTo(px, py);
+        }
+        bCtx.closePath();
+        bCtx.fillStyle = "rgba(235, 235, 235, 0.20)";
+        bCtx.fill();
+      }
+      // Bright hyperechoic capsule echo (pure B-mode grayscale!)
+      bCtx.strokeStyle = "#f2f2f2";
+      bCtx.lineWidth = 2.0;
+      bCtx.stroke();
+    }
+    bCtx.restore();
+
+    // Sector outline + depth ticks
+    bCtx.strokeStyle = "#404040";
+    bCtx.lineWidth = 1;
+    if (!isLinear) {
+      bCtx.beginPath();
+      bCtx.arc(W / 2, apexY, rMax + 28, Math.PI / 2 - fanHalfRad, Math.PI / 2 + fanHalfRad);
+      bCtx.stroke();
+    }
+    bCtx.fillStyle = "#a3a3a3";
+    bCtx.font = "10px Inter, sans-serif";
+    bCtx.textAlign = "left";
+    for (let d = 3; d <= maxD; d += 3) {
+      const y = topY + d * scale;
+      if (y < H - 8) bCtx.fillText(`${d}cm`, 8, y + 3);
+    }
+    bCtx.fillStyle = isApproach ? "#a3a3a3" : "#f0f0f0";
+    bCtx.textAlign = "right";
+    bCtx.fillText(isApproach ? "APPROACHING SKIN…" : `${fr.rock_deg >= 0 ? "+" : ""}${fr.rock_deg.toFixed(0)}° tilt`, W - 8, 14);
+  }
+
+  async function runScan(organOverride = null, windowRank = 1) {
+    const q = document.getElementById("query-input").value.trim();
+    const sid = document.getElementById("patient-select").value;
+    if (!q || !sid) return;
+    const btn = document.getElementById("scan-btn");
+    const statusBox = document.getElementById("status-box");
+    btn.disabled = true;
+    btn.textContent = "Computing CSG → ARI → ATI…";
+    statusBox.innerHTML = "";
+
+    try {
+      const r = await fetch("/api/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: q, subject_id: sid, min_sim: 0.62, organ_override: organOverride, use_window_rank: windowRank }),
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        statusBox.innerHTML = `<div class="alert error">${data.detail || "Scan failed."}</div>`;
+        return;
+      }
+      if (data.status === "clarify") {
+        statusBox.innerHTML = `<div class="alert"><b>Clarification needed:</b> ${data.message}</div>`;
+        return;
+      }
+      if (data.status === "out_of_scope") {
+        statusBox.innerHTML = `<div class="alert error"><b>Out of scope (CSG abstained):</b> ${data.message}</div>`;
+        return;
+      }
+
+      currentScan = data;
+      buildTargetAndTemplate(data);
+      updateSidePanels(data);
+    } catch (err) {
+      statusBox.innerHTML = `<div class="alert error">Error: ${err.message}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Analyze & Animate Probe";
+    }
+  }
+
+  function updateSidePanels(scan) {
+    const anim = scan.ati.animation;
+    document.getElementById("hud-title").innerHTML =
+      `<span style="color:var(--teal);font-weight:700;">${scan.organ.replace("_", " ").toUpperCase()}</span>` +
+      `<span style="color:var(--text);">→ ${scan.target_name}</span>` +
+      `<span style="color:var(--muted);">· ${anim.window_name} (${anim.probe_type})</span>`;
+
+    // CSG card
+    document.getElementById("csg-summary").innerHTML =
+      `Backend: <b>${scan.csg.backend}</b><br/>` +
+      `Organ: <b style="color:var(--teal);">${scan.organ}</b> (${scan.organ_uberon_id})<br/>` +
+      `Task (τ): <b>${scan.csg.task_type}</b> · Target: <b>${scan.target_name}</b><br/>` +
+      `ROIs: ${(scan.csg.roi_locations || []).join(", ")}` +
+      (scan.csg.notes ? `<div style="margin-top:5px;color:#d4d4d4;">${scan.csg.notes}</div>` : "");
+    const ev = document.getElementById("evidence-list");
+    ev.innerHTML = (scan.csg.retrieved_units || []).slice(0, 3).map(u =>
+      `<div class="ev-item"><div class="top"><span>${u.pmid}</span><span>sim ${u.similarity.toFixed(3)}</span></div>` +
+      `<div class="dx">${u.diagnosis}</div>` +
+      `<div class="locs">locs: ${(u.locations || []).slice(0, 3).join(", ")}</div></div>`
+    ).join("");
+
+    // Metrics
+    document.getElementById("m-depth").textContent = `${anim.target_dist_cm.toFixed(1)} cm`;
+    document.getElementById("m-skel").textContent = `${anim.d_skel_cm.toFixed(1)} cm`;
+    document.getElementById("m-align").textContent = anim.s_align.toFixed(2);
+    document.getElementById("m-err").textContent = `${scan.ari.same_centroid_err_mm.toFixed(1)} mm`;
+    document.getElementById("m-sigma").textContent = `${Math.round(Math.hypot(...scan.ari.sigma_pos_mm))}`;
+    document.getElementById("m-runtime").textContent =
+      `CSG ${scan.runtime_ms.csg}ms · ARI ${scan.runtime_ms.ari}ms · ATI+Rays ${scan.runtime_ms.ati_and_rays}ms · train n=${scan.ari.n_train_disjoint}`;
+
+    // Ranked ATI window candidates
+    const cl = document.getElementById("cand-list");
+    cl.innerHTML = scan.ati.candidates.map(c =>
+      `<div class="cand-row ${c.rank === scan.ati.chosen_rank ? "active" : ""}" data-rank="${c.rank}">` +
+      `<span><b>#${c.rank}</b> ${c.window_name}</span>` +
+      `<span style="color:var(--teal);">score ${c.score.toFixed(2)}</span></div>`
+    ).join("");
+    cl.querySelectorAll(".cand-row").forEach(el => {
+      el.addEventListener("click", () => runScan(null, Number(el.dataset.rank)));
+    });
+  }
+
+  // --- Wire UI ---
+  const chipWrap = document.getElementById("preset-chips");
+  PRESETS.forEach(p => {
+    const b = document.createElement("span");
+    b.className = "chip" + (p.warn ? " warn" : "");
+    b.textContent = p.label;
+    b.addEventListener("click", () => {
+      document.getElementById("query-input").value = p.q;
+      runScan();
+    });
+    chipWrap.appendChild(b);
+  });
+
+  document.getElementById("scan-btn").addEventListener("click", () => runScan());
+  document.getElementById("patient-select").addEventListener("change", async (e) => {
+    await loadPatient(e.target.value);
+    if (document.getElementById("query-input").value.trim()) await runScan();
+  });
+
+  document.getElementById("tog-skin").addEventListener("change", e => layers.skin.visible = e.target.checked);
+  document.getElementById("tog-ribs").addEventListener("change", e => layers.ribs.visible = e.target.checked);
+  document.getElementById("tog-organs").addEventListener("change", e => layers.organs.visible = e.target.checked);
+  document.getElementById("tog-rays").addEventListener("change", e => layers.rays.visible = e.target.checked);
+  document.getElementById("tog-same").addEventListener("change", e => layers.sameTemplate.visible = e.target.checked);
+  document.getElementById("tog-target").addEventListener("change", e => layers.marker.visible = e.target.checked);
+
+  document.getElementById("play-btn").addEventListener("click", e => {
+    playing = !playing;
+    e.target.textContent = playing ? "Pause" : "Play";
+    e.target.classList.toggle("active", playing);
+  });
+  document.getElementById("reset-btn").addEventListener("click", () => {
+    animTime = 0; playing = true;
+    document.getElementById("play-btn").textContent = "Pause";
+    document.getElementById("play-btn").classList.add("active");
+  });
+  document.getElementById("speed-btn").addEventListener("click", e => {
+    speed = speed === 1 ? 2 : (speed === 2 ? 0.5 : 1);
+    e.target.textContent = `${speed}×`;
+  });
+  document.getElementById("scrubber").addEventListener("input", e => {
+    if (!currentScan) return;
+    const idx = Number(e.target.value);
+    animTime = APPROACH_SEC + idx * SWEEP_FRAME_SEC;
+    playing = false;
+    document.getElementById("play-btn").textContent = "Play";
+    document.getElementById("play-btn").classList.remove("active");
+  });
+
+  function resize() {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / Math.max(h, 1);
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  let lastTs = performance.now();
+  let lastFrameApplied = -2;
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    controls.update();
+
+    if (currentScan) {
+      const anim = currentScan.ati.animation;
+      const frames = anim.frames;
+      const sweepDur = (frames.length - 1) * SWEEP_FRAME_SEC;
+      if (playing) animTime += dt * speed;
+      const totalCycle = APPROACH_SEC + sweepDur;
+      if (animTime > totalCycle + 0.8) animTime = APPROACH_SEC; // loop sweep smoothly after initial approach!
+
+      if (animTime < APPROACH_SEC) {
+        const u = Math.min(1, animTime / APPROACH_SEC);
+        const ease = 1 - Math.pow(1 - u, 3);
+        const f0 = frames[0];
+        // Fly in from 20 cm OUTSIDE the skin along -z_axis (outward normal!)
+        const startPos = [
+          f0.pos[0] - f0.z_axis[0] * 20,
+          f0.pos[1] - f0.z_axis[1] * 20,
+          f0.pos[2] - f0.z_axis[2] * 20,
+        ];
+        const curPos = [
+          startPos[0] + (f0.pos[0] - startPos[0]) * ease,
+          startPos[1] + (f0.pos[1] - startPos[1]) * ease,
+          startPos[2] + (f0.pos[2] - startPos[2]) * ease,
+        ];
+        setProbeFromBasis(curPos, f0.x_axis, f0.y_axis, f0.z_axis);
+        if (probeContactRing) probeContactRing.material.opacity = u * 0.4;
+        layers.rays.visible = false;
+        if (lastFrameApplied !== -1) {
+          applyDualColorMask(-1);
+          lastFrameApplied = -1;
+        }
+        drawBModeSlice(f0, anim, true);
+        document.getElementById("frame-label").textContent = "Approach";
+      } else {
+        layers.rays.visible = document.getElementById("tog-rays").checked;
+        const swT = Math.min(sweepDur, Math.max(0, animTime - APPROACH_SEC));
+        const fFloat = swT / SWEEP_FRAME_SEC;
+        const i0 = Math.min(frames.length - 1, Math.floor(fFloat));
+        const i1 = Math.min(frames.length - 1, i0 + 1);
+        const alpha = fFloat - i0;
+        const fA = frames[i0], fB = frames[i1];
+        const lerp3 = (a, b) => [a[0] + (b[0] - a[0]) * alpha, a[1] + (b[1] - a[1]) * alpha, a[2] + (b[2] - a[2]) * alpha];
+        setProbeFromBasis(lerp3(fA.pos, fB.pos), lerp3(fA.x_axis, fB.x_axis), lerp3(fA.y_axis, fB.y_axis), lerp3(fA.z_axis, fB.z_axis));
+        if (probeContactRing) probeContactRing.material.opacity = 0.72 + 0.18 * Math.sin(now * 0.006);
+
+        if (i0 !== lastFrameApplied) {
+          updateRays(fA);
+          applyDualColorMask(i0);
+          document.getElementById("scrubber").value = String(i0);
+          document.getElementById("frame-label").textContent = `Frame ${i0 + 1}/${frames.length}`;
+          document.getElementById("m-rays").textContent = `${fA.rays_hit} / ${fA.rays_blocked}`;
+          document.getElementById("m-seen-pct").textContent = `${fA.seen_pct.toFixed(1)}%`;
+          document.getElementById("seen-bar").style.width = `${fA.seen_pct}%`;
+          lastFrameApplied = i0;
+        }
+        drawBModeSlice(fA, anim, false);
+      }
+    }
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+
+  // Mobile tab switcher
+  document.querySelectorAll(".mtab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".mtab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll("aside").forEach(a => a.classList.remove("m-open"));
+      document.getElementById(btn.dataset.target).classList.add("m-open");
+      resize();
+    });
+  });
+
+  // Show Sign Out button only when server-side auth is enabled
+  fetch("/api/me").then(r => r.json()).then(me => {
+    if (me && me.auth_enabled) {
+      const el = document.getElementById("logout-link");
+      if (el) el.style.display = "inline-flex";
+    }
+  }).catch(() => {});
+
+  loadPatientList();
+})();
+</script>
+</body>
+</html>

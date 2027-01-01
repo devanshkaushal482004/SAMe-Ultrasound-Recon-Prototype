@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/raw/
+data/processed/
+*.part
+.env
+deploy/same_oracle_bundle.tar.gz
+
+# Large binary artifacts / weights / archives (exceed GitHub 100 MB limit)
+*.zip
+*.onnx
+*.onnx.data
+*.nii.gz
+*.npz
+*.pkl
+*.safetensors
+*.pt
+*.pth
+same_extension_results/cache_*/
+same_extension_results/option_b_us/colab_data/
+same_extension_results/option_b_us/onnx_models/
+same_extension_results/option_b_us/models/
+2604.25646v2*.pdf
