@@ -263,10 +263,14 @@ def fit_solid_ssm_v2(
         th0[7:] = 0.0; th0[3:6] = 0.0; th0[6] = 0.0
         th0[:3] = obs_sub.mean(0)
     else:
-        # Warm-start blends toward observation centroid (handles large external-prior offsets!)
-        d_miss = float(np.linalg.norm(obs_sub.mean(0) - th0[:3]))
-        if d_miss > 1.2:
-            th0[:3] = obs_sub.mean(0) + (th0[:3] - obs_sub.mean(0)) * min(1.0, 1.2 / d_miss)
+        # Warm-start blends toward observation centroid ONLY for compact organs!
+        # Large organs (e.g., liver mean_rms > 4.5 cm): a tiny anterior patch sits 8-10 cm
+        # from the true centroid, so snapping pulls the whole liver out through the chest wall!
+        mean_rms_cm = float(model["mean_rms"][0]) if "mean_rms" in model else 3.0
+        if mean_rms_cm <= 4.5:
+            d_miss = float(np.linalg.norm(obs_sub.mean(0) - th0[:3]))
+            if d_miss > 1.2:
+                th0[:3] = obs_sub.mean(0) + (th0[:3] - obs_sub.mean(0)) * min(1.0, 1.2 / d_miss)
 
     # Flaw 4.4 / 5.8 fix: tight scale bounds INSIDE least_squares!
     D = 7 + K

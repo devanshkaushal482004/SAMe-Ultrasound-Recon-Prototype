@@ -168,13 +168,9 @@ def filter_illuminated_contour_pts(mask_2d: np.ndarray, bmode_u8: np.ndarray, pr
     echo = gaussian_filter(bmode_u8.astype(np.float32), sigma=1.4)
     # Keep contour pixels that are genuinely echoed (not dark shadow dropout) AND confident
     keep = edge & (echo >= min_echo)
+    # Flaw 5.10 fix: honestly return EMPTY when contour lies purely in dark acoustic shadow!
     if int(keep.sum()) < 8:
-        # Fallback to top half (proximal/anterior wall closest to probe, least shadowed)
-        rows = np.where(edge)[0]
-        if len(rows) == 0:
-            return np.zeros((0, 3), dtype=np.float64)
-        cut = np.median(rows)
-        keep = edge & (np.arange(edge.shape[0])[:, None] <= cut)
+        return np.zeros((0, 3), dtype=np.float64)
     pts = pts_rec_local[keep]
     probs = prob_2d[keep]
     if len(pts) == 0:
