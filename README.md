@@ -1,4 +1,8 @@
-# SAMe Path B Prototype
+# SAMe-Ultrasound-Recon-Prototype
+
+> **Research-Only Medical Disclaimer:** For research and educational purposes only. **Not** approved as a medical device and **not** intended for clinical diagnosis or patient care.  
+> **Active Protocol:** See [`same_extension_results/CANONICAL_PROTOCOL.md`](same_extension_results/CANONICAL_PROTOCOL.md) and [`same_extension_results/PIPELINE_REVERSE_ENGINEERING_AUDIT.pdf`](same_extension_results/PIPELINE_REVERSE_ENGINEERING_AUDIT.pdf). Superseded v1 reports are archived under `same_extension_results/archive_v1_reports/`.  
+> **Note on Open-Source Reuse:** No `LICENSE` file is attached to this repo yet; third-party datasets retain their own upstream licenses (**TotalSegmentator v2.0.1**: CC BY 4.0, **Uberon**: CC BY 3.0, **MedCaseReasoning**: MIT, **PMC-Patients**: CC BY-NC-SA 4.0) and are **not** redistributed here.
 
 Modular, equation-faithful prototype of **SAMe: A Semantic Anatomy Mapping Engine for Robotic Ultrasound** (`arXiv:2604.25646v2`, Zhang et al., 2026), built on **authentic open datasets** and extended with SAMe's missing **online Bayesian refinement loop (`Eq. 28`)**.
 
