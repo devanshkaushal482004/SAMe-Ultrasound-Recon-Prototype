@@ -1,0 +1,11 @@
+organ,model_type,n_train,n_val,n_modes_95,explained_var_pct,corr_sym_err_mm,aligned_subspace_loo_mm,cov_method,cov_val_nlls,val_pos_mae_mm,elapsed_s,radius_var_share_pct,aligned_subspace_loo_rad_mm
+right_kidney,surface_pca_ssm,311,83,137,95.06,1.68,1.43,diag,"{'diag': -69.901, 'ledoit_wolf': -56.352, 'oas': -61.204}",45.44,9.1,,
+left_kidney,surface_pca_ssm,301,82,153,95.02,1.95,1.45,diag,"{'diag': -46.055, 'ledoit_wolf': -23.876, 'oas': -27.163}",45.46,10.3,,
+liver,surface_pca_ssm,305,74,147,95.01,4.33,3.02,diag,"{'diag': 166.351, 'ledoit_wolf': 190.943, 'oas': 187.381}",42.1,10.4,,
+spleen,surface_pca_ssm,301,77,126,95.05,2.18,1.55,diag,"{'diag': -6.759, 'ledoit_wolf': 3.815, 'oas': 0.476}",46.21,8.6,,
+gallbladder,surface_pca_ssm,264,65,83,95.06,1.55,0.71,oas,"{'diag': -73.054, 'ledoit_wolf': -68.57, 'oas': -73.317}",55.73,6.7,,
+bladder,surface_pca_ssm,255,64,87,95.07,1.67,1.26,diag,"{'diag': -17.502, 'ledoit_wolf': -4.54, 'oas': -6.887}",44.72,7.3,,
+pancreas,surface_pca_ssm,314,82,129,95.04,3.54,1.48,diag,"{'diag': -0.582, 'ledoit_wolf': 13.173, 'oas': 11.434}",45.77,10.0,,
+thyroid,surface_pca_ssm,127,35,55,95.15,1.66,1.11,diag,"{'diag': -24.312, 'ledoit_wolf': -6.869, 'oas': -13.44}",31.57,5.3,,
+aorta,vessel_centerline_radius,318,83,11,95.46,,4.17,diag,"{'diag': 46.254, 'ledoit_wolf': 46.461, 'oas': 46.258}",30.74,0.3,45.8,0.63
+ivc,vessel_centerline_radius,309,83,15,95.12,,2.39,ledoit_wolf,"{'diag': 52.381, 'ledoit_wolf': 52.042, 'oas': 52.171}",38.24,0.3,41.3,0.4
